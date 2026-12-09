@@ -1,7 +1,11 @@
 import Image from "next/image";
 import TixCheckout from "@/components/TixCheckout";
 
-export default function Festival2026() {
+import { getPublished } from "@/lib/cms/content";
+import { builtinContent } from "@/lib/cms/defaults";
+
+export default async function Festival2026() {
+    const content = builtinContent(await getPublished(), "edition:2026");
     return (
         <div className="container mx-auto px-4 py-12 lg:py-20">
             {/* Hero Section with Flyer */}
@@ -10,8 +14,8 @@ export default function Festival2026() {
                     {/* Flyer Image */}
                     <div className="rounded-2xl overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800">
                         <Image
-                            src="/2026-festival-poster.jpg"
-                            alt="Cavic Festival of Creativity and Technology — Infinite Realms: Beyond Imagination"
+                            src={content.poster || "/2026-festival-poster.jpg"}
+                            alt={content.posterAlt}
                             width={1080}
                             height={1280}
                             sizes="(min-width: 1024px) 552px, calc(100vw - 32px)"
@@ -23,21 +27,16 @@ export default function Festival2026() {
                     {/* Info Section */}
                     <div className="flex flex-col justify-center">
                         <div className="inline-block px-4 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-sm font-semibold rounded-full mb-6 w-fit">
-                            Coming 2026
+                            {content.eyebrow}
                         </div>
                         <h1 className="text-4xl lg:text-5xl font-bold text-zinc-900 dark:text-white mb-6 tracking-tight">
-                            Cavic Festival of Creativity & Technology
+                            {content.title}
                         </h1>
                         <p className="text-lg text-zinc-600 dark:text-zinc-400 mb-6 leading-relaxed">
-                            Join us for the next edition of the Cavic Festival –
-                            where creativity meets technology. Experience
-                            inspiring talks, hands-on workshops, and connect
-                            with a vibrant community of innovators.
+                            {content.intro}
                         </p>
                         <p className="text-zinc-600 dark:text-zinc-400 mb-8 leading-relaxed">
-                            Whether you're an artist, developer, designer, or
-                            simply curious about the intersection of art and
-                            technology, there's a place for you at Cavic 2026.
+                            {content.audience}
                         </p>
 
                         {/* Quick Info */}
@@ -47,7 +46,7 @@ export default function Festival2026() {
                                     Location
                                 </div>
                                 <div className="font-semibold text-zinc-900 dark:text-white">
-                                    Abuja, Nigeria
+                                    {content.location}
                                 </div>
                             </div>
                             <div className="bg-zinc-50 dark:bg-zinc-900/50 p-4 rounded-xl border border-zinc-100 dark:border-zinc-800">
@@ -55,7 +54,7 @@ export default function Festival2026() {
                                     Status
                                 </div>
                                 <div className="font-semibold text-orange-600 dark:text-orange-500">
-                                    Registration Open
+                                    {content.status}
                                 </div>
                             </div>
                         </div>
@@ -64,7 +63,7 @@ export default function Festival2026() {
                             href="#tickets"
                             className="mb-6 inline-flex w-fit items-center justify-center rounded-lg bg-orange-600 px-8 py-4 font-semibold text-white shadow-sm transition-colors hover:bg-orange-700"
                         >
-                            Get Tickets
+                            {content.ticketsButton}
                         </a>
 
                         {/* View Past Editions */}
@@ -95,11 +94,10 @@ export default function Festival2026() {
                             id="tickets-heading"
                             className="mb-3 text-3xl font-bold text-zinc-900 dark:text-white lg:text-4xl"
                         >
-                            Get Your Cavic 2026 Tickets
+                            {content.ticketsTitle}
                         </h2>
                         <p className="mx-auto max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-                            Join us in Abuja to celebrate creativity, technology,
-                            and culture. Choose your tickets below.
+                            {content.ticketsDescription}
                         </p>
                     </div>
                     <TixCheckout />
@@ -108,25 +106,21 @@ export default function Festival2026() {
                 {/* Registration CTA Section */}
                 <section className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-8 lg:p-12 text-center text-white shadow-xl">
                     <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-                        Be Part of Cavic 2026
+                        {content.registrationTitle}
                     </h2>
                     <p className="text-lg text-orange-100 mb-8 max-w-2xl mx-auto">
-                        We're looking for artists, technologists, traditional
-                        practitioners, and hybrid creatives working accross art,
-                        tech and culture to make this edition unforgettable.
-                        Register your interest today!
+                        {content.registrationDescription}
                     </p>
                     <a
-                        href="https://docs.google.com/forms/d/e/1FAIpQLSeGNm3ieIXXvjhgQrsDhIc9K6lJQ4M1VGHEMNsc5O1pzZ6FXw/viewform?usp=header"
+                        href={content.registrationLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-block px-8 py-4 bg-white text-orange-600 font-semibold rounded-lg hover:bg-orange-50 transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 duration-200"
                     >
-                        Register to Participate
+                        {content.registrationButton}
                     </a>
                     <p className="text-sm text-orange-200 mt-6">
-                        Open to speakers, artists, workshop facilitators,
-                        volunteers, and sponsors
+                        {content.registrationNote}
                     </p>
                 </section>
             </div>

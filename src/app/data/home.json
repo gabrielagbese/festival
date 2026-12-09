@@ -3,71 +3,71 @@
     "heroSubtitle": "",
     "eventDate": "2025-09-15T09:00:00.000Z",
     "heroImage": "/2026-festival-poster.jpg",
-    "flyer": "https://i.ibb.co/cSMCc1Y8/CFCB5-EC1-2460-4-D58-B1-E8-C3-CC96-E9-E7-FB-1-105-c.jpg",
+    "flyer": "/images/cavic/cfcb5-ec1-2460-4-d58-b1-e8-c3-cc96-e9-e7-fb-1-105-c-cSMCc1Y8.jpg",
     "sponsors": [
         {
             "name": "Lightway Academy",
-            "logo": "https://i.ibb.co/yhKW5jP/lwa.jpg"
+            "logo": "/images/cavic/lwa-yhKW5jP.jpg"
         },
         {
             "name": "Bingham University",
-            "logo": "https://i.ibb.co/jk7h6LvJ/b2.png"
+            "logo": "/images/cavic/b2-jk7h6LvJ.png"
         },
         {
             "name": "British Council",
-            "logo": "https://i.ibb.co/3M5cdk7/bc.png"
+            "logo": "/images/cavic/bc-3M5cdk7.png"
         },
         {
             "name": "Ukranian CHamber of Commerce",
-            "logo": "https://i.ibb.co/4DkBTPn/Whats-App-Image-2025-02-05-at-16-10-27.jpg"
+            "logo": "/images/cavic/whats-app-image-2025-02-05-at-16-10-27-4DkBTPn.jpg"
         },
         {
             "name": "National Gallery of Art",
-            "logo": "https://i.ibb.co/rc4HVgm/nga.jpg"
+            "logo": "/images/cavic/nga-rc4HVgm.jpg"
         },
         {
             "name": "Ukranian Embassy",
-            "logo": "https://i.ibb.co/bWmC3jk/ukr.jpg"
+            "logo": "/images/cavic/ukr-bWmC3jk.jpg"
         },
         {
             "name": "ASNA",
-            "logo": "https://i.ibb.co/gwNVw8G/asna.jpg"
+            "logo": "/images/cavic/asna-gwNVw8G.jpg"
         },
         {
             "name": "Hapa Space",
-            "logo": "https://i.ibb.co/jRBJ72N/hpsp.jpg"
+            "logo": "/images/cavic/hpsp-jRBJ72N.jpg"
         },
         {
             "name": "Society of Nigerian Artists",
-            "logo": "https://i.ibb.co/K2TCnjp/sna.jpg"
+            "logo": "/images/cavic/sna-K2TCnjp.jpg"
         },
         {
             "name": "Walk the Plank",
-            "logo": "https://i.ibb.co/CMR1c7h/walkplank.jpg"
+            "logo": "/images/cavic/walkplank-CMR1c7h.jpg"
         },
         {
             "name": "Elpee Consults",
-            "logo": "https://i.ibb.co/8s9vtKS/elpee.jpg"
+            "logo": "/images/cavic/elpee-8s9vtKS.jpg"
         },
         {
             "name": "Fahimta",
-            "logo": "https://i.ibb.co/JcPmnqq/fah.jpg"
+            "logo": "/images/cavic/fah-JcPmnqq.jpg"
         },
         {
             "name": "Aecid",
-            "logo": "https://i.ibb.co/bjnwKFS8/Aecid-ACERCA-RGB-COLOR-H.jpg"
+            "logo": "/images/cavic/aecid-acerca-rgb-color-h-bjnwKFS8.jpg"
         },
         {
             "name": "Spanish Embassy",
-            "logo": "https://i.ibb.co/j9Tqj91Y/EMBA-Nigeria.jpg"
+            "logo": "/images/cavic/emba-nigeria-j9Tqj91Y.jpg"
         },
         {
             "name": "AWBI",
-            "logo": "https://i.ibb.co/VWKR3yg/awbi.jpg"
+            "logo": "/images/cavic/awbi-VWKR3yg.jpg"
         },
         {
             "name": "Belgian Embassy",
-            "logo": "https://i.ibb.co/YB2VD1s3/logo-belgian-fps-foreign-affairs-even-years-embassy-of-belgium-original.png"
+            "logo": "/images/cavic/logo-belgian-fps-foreign-affairs-even-years-embassy-of-belgium-o-YB2VD1s3.png"
         }
     ],
     "aboutFestival": "A vibrant gathering of creatives and tech enthusiasts, the festival celebrates collaboration and innovation. Experience a dynamic blend of art and technology through immersive exhibitions, interactive workshops, thought-provoking discussions, and live performances. It’s a space where ideas merge, connections thrive, and the future of creativity is reimagined.",
@@ -109,35 +109,35 @@
     },
     "gallery": [
         {
-            "image": "https://i.ibb.co/vx50CFpr/D86-FA339-D115-4945-81-DC-3-C40639-F33-E5-1-105-c.jpg",
+            "image": "/images/cavic/d86-fa339-d115-4945-81-dc-3-c40639-f33-e5-1-105-c-vx50CFpr.jpg",
             "alt": "Festival 2025"
         },
         {
-            "image": "https://i.ibb.co/spZTfhT0/E4-C279-A0-42-DA-4813-BD05-5-A45-F9-EAFF31-1-105-c.jpg",
+            "image": "/images/cavic/e4-c279-a0-42-da-4813-bd05-5-a45-f9-eaff31-1-105-c-spZTfhT0.jpg",
             "alt": "Festival 2025"
         },
         {
-            "image": "https://i.ibb.co/vsXx71f/IMG-5681.jpg",
+            "image": "/images/cavic/img-5681-vsXx71f.jpg",
             "alt": "Festival 2024"
         },
         {
-            "image": "https://i.ibb.co/6YY6Kxc/IMG-E5696.jpg",
+            "image": "/images/cavic/img-e5696-6YY6Kxc.jpg",
             "alt": "Festival 2024"
         },
         {
-            "image": "https://i.ibb.co/z52prWd/IMG-0051.jpg",
+            "image": "/images/cavic/img-0051-z52prWd.jpg",
             "alt": "Festival 2023"
         },
         {
-            "image": "https://i.ibb.co/K5VxjYb/IMG-0096.jpg",
+            "image": "/images/cavic/img-0096-K5VxjYb.jpg",
             "alt": "Festival 2023"
         },
         {
-            "image": "https://i.ibb.co/7gN81Vb/IMG-E5648.jpg",
+            "image": "/images/cavic/img-e5648-7gN81Vb.jpg",
             "alt": "Festival 2024"
         },
         {
-            "image": "https://i.ibb.co/N7pGD18/IMG-0536.jpg",
+            "image": "/images/cavic/img-0536-N7pGD18.jpg",
             "alt": "Festival 2023"
         }
     ]

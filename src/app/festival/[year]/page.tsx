@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
     Card,
@@ -9,7 +9,19 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import festivalsData from "../../data/festivals.json";
+import { festivalArchives } from "@/lib/cms/defaults";
+import { customPages, getPublished } from "@/lib/cms/content";
+import PublicContentPage from "@/components/cms/PublicContentPage";
+import type { Metadata } from "next";
+
+type Props = { params: Promise<{ year: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { year } = await params;
+    const page = customPages(await getPublished()).find(page => page.kind === "festival" && page.slug === year);
+    return page ? { title: page.content.title, description: page.content.summary } : {};
+}
+
 import { GalleryModal } from "../../../components/GalleryModal";
 import { HighlightModal } from "../../../components/HighlightModal";
 import { ExhibitionModal } from "../../../components/ExhibitionModal";
@@ -22,7 +34,12 @@ export default async function Festival({
     params: Promise<{ year: string }>;
 }) {
     const { year } = await params;
-    const festival = festivalsData[year];
+    if (year === "2026") redirect("/2026");
+    const published = await getPublished();
+    const page = customPages(published).find(page => page.kind === "festival" && page.slug === year);
+    if (page) return <PublicContentPage page={page} />;
+    const archive = festivalArchives(published);
+    const festival = Object.hasOwn(archive, year) ? archive[year as keyof typeof archive] : undefined;
 
     if (!festival) {
         notFound();
@@ -40,7 +57,7 @@ export default async function Festival({
                         <div className="relative">
                             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-xl border border-zinc-200 dark:border-zinc-800">
                                 <Image
-                                    src={festival.flyer}
+                                    src={festival.flyer || "/logo.png"}
                                     alt={festival.title}
                                     fill
                                     className="object-cover"
@@ -147,7 +164,7 @@ export default async function Festival({
             {/* Days (in tabs) */}
             <section className="mb-12">
                 <h2 className="text-3xl font-bold mb-6">Festival Schedule</h2>
-                <Tabs defaultValue={festival.schedule[0].day}>
+                <Tabs defaultValue={festival.schedule[0]?.day}>
                     <TabsList>
                         {festival.schedule.map((day) => (
                             <TabsTrigger key={day.day} value={day.day}>
@@ -172,7 +189,7 @@ export default async function Festival({
                                                     : {session.title}
                                                 </p>
                                                 <p>
-                                                    Location: {session.location}
+                                                    Location: {"location" in session ? String(session.location) : ""}
                                                 </p>
                                                 <p>{session.description}</p>
                                             </li>
@@ -339,7 +356,7 @@ export default async function Festival({
     );
 }
 
-function CountdownTimer({ targetDate }) {
+function CountdownTimer({ targetDate }: { targetDate: Date }) {
     // Implement countdown logic here
     return <div>00:00:00:00</div>;
 }

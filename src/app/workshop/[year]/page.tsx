@@ -1,7 +1,19 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import workshopsData from "../../data/workshops.json";
+import { workshopArchives } from "@/lib/cms/defaults";
+import { customPages, getPublished } from "@/lib/cms/content";
+import PublicContentPage from "@/components/cms/PublicContentPage";
+import type { Metadata } from "next";
+
+type Props = { params: Promise<{ year: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { year } = await params;
+    const page = customPages(await getPublished()).find(page => page.kind === "workshop" && page.slug === year);
+    return page ? { title: page.content.title, description: page.content.summary } : {};
+}
+
 
 export default async function WorkshopYear({
     params,
@@ -9,7 +21,11 @@ export default async function WorkshopYear({
     params: Promise<{ year: string }>;
 }) {
     const { year } = await params;
-    const workshops = workshopsData[year];
+    const published = await getPublished();
+    const page = customPages(published).find(page => page.kind === "workshop" && page.slug === year);
+    if (page) return <PublicContentPage page={page} />;
+    const archive = workshopArchives(published);
+    const workshops = Object.hasOwn(archive, year) ? archive[year as keyof typeof archive] : undefined;
 
     if (!workshops || workshops.length === 0) {
         notFound();
@@ -18,7 +34,7 @@ export default async function WorkshopYear({
     return (
         <div className="container mx-auto px-4 py-8">
             <h1 className="text-4xl font-bold mb-8 text-center">
-                {params.year} Workshops
+                {year} Workshops
             </h1>
             {workshops.map((workshop) => (
                 <Card key={workshop.id} className="mb-12">

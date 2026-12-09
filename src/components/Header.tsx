@@ -9,7 +9,10 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
-const Header = () => {
+type NavLink = { name: string; href: string };
+type EditionNavigation = { promos: NavLink[]; festivals: NavLink[]; workshops: NavLink[] };
+
+const Header = ({ editions }: { editions: EditionNavigation }) => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const pathname = usePathname();
     const { theme, setTheme } = useTheme();
@@ -32,25 +35,29 @@ const Header = () => {
     const years = ["2026", "2025", "2024", "2023"];
 
     const navItems = [
-        { name: "2026", href: "/2026" },
+        ...(editions.promos.length ? [{
+            name: "Editions", href: "#", dropdown: true,
+            subItems: [...editions.promos, { name: "2026", href: "/2026" }, { name: "2025", href: "/2025" }]
+                .sort((a, b) => b.name.localeCompare(a.name)),
+        }] : [{ name: "2026", href: "/2026" }]),
         { name: "Gallery", href: "/gallery" },
         {
             name: "Festival",
             href: "#",
             dropdown: true,
-            subItems: years.filter(year => year !== "2026").map((year) => ({
+            subItems: [...editions.festivals, ...years.filter(year => year !== "2026").map((year) => ({
                 name: year,
                 href: `/festival/${year}`,
-            })),
+            }))],
         },
         {
             name: "Workshop",
             href: "#",
             dropdown: true,
-            subItems: years.map((year) => ({
+            subItems: [...editions.workshops, ...years.map((year) => ({
                 name: year,
                 href: `/workshop/${year}`,
-            })),
+            }))],
         },
         { name: "Contact", href: "/contact" },
     ];
@@ -113,7 +120,7 @@ const Header = () => {
                                 )}
                                 {item.subItems && (
                                     <div
-                                        className={`absolute top-[80px] left-0 w-48 rounded-md shadow-lg bg-background border border-border ${
+                                        className={`absolute top-[80px] left-0 w-56 max-h-[65vh] overflow-auto rounded-md shadow-lg bg-background border border-border ${
                                             openDropdown === item.name
                                                 ? "block"
                                                 : "hidden"
@@ -122,7 +129,7 @@ const Header = () => {
                                     >
                                         {item.subItems.map((subItem) => (
                                             <Link
-                                                key={subItem.name}
+                                                key={subItem.href}
                                                 href={subItem.href}
                                                 className="block px-4 py-2 text-md text-foreground/60 hover:bg-accent hover:text-accent-foreground"
                                                 onClick={() =>
@@ -184,7 +191,7 @@ const Header = () => {
                                         <div className="pl-4">
                                             {item.subItems.map((subItem) => (
                                                 <Link
-                                                    key={subItem.name}
+                                                    key={subItem.href}
                                                     href={subItem.href}
                                                     className="block px-3 py-2 rounded-md text-sm font-medium text-foreground/60 hover:text-accent"
                                                     onClick={() => {
