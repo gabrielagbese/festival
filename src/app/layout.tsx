@@ -38,8 +38,8 @@ export default async function RootLayout({
                     <SiteChrome>
                         <MouseTrailWrapper />
                         <Header editions={{ promos: links("promo"), festivals: links("festival"), workshops: links("workshop") }} />
-                        <SiteAnalytics />
                     </SiteChrome>
+                    <SiteAnalytics />
                     <main className="min-h-screen bg-background text-foreground">
                         {children}
                     </main>
