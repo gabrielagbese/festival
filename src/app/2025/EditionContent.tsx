@@ -474,8 +474,8 @@ function KeyActivitiesSection({ data }: { data: Edition["keyActivities"] }) {
                             <p className="text-lg mb-6">{activity.content}</p>
                             {activity.highlights && (
                                 <div className="space-y-6">
-                                    {activity.highlights.filter(highlight => typeof highlight !== "string").map(
-                                        (highlight, hIndex) => (
+                                    {activity.highlights.map(
+                                        (highlight, hIndex) => typeof highlight === "string" ? <p key={hIndex}>{highlight}</p> : (
                                             <div key={hIndex}>
                                                 <h4 className="text-2xl font-semibold mb-2">
                                                     {highlight.title}

@@ -64,19 +64,28 @@ export function isBuiltin(id: string): id is BuiltinId {
     return Object.hasOwn(defaults, id);
 }
 
-export function mergeDefaults(template: ContentValue, stored?: ContentValue): ContentValue {
+const retiredImages = new Set([
+    "/exhibitions/connected-home.jpg",
+    "/exhibitions/future-work.jpg",
+    "/speakers/mike-chen.jpg",
+    "/gallery/tech-workshop-2024-1.jpg",
+    "/gallery/tech-workshop-2024-2.jpg",
+]);
+
+export function mergeDefaults(template: ContentValue, stored?: ContentValue, key = ""): ContentValue {
     if (stored === undefined) return template;
+    if (typeof stored === "string" && (fieldKind(key) === "image" || key === "images") && retiredImages.has(stored)) return "";
     if (template && stored && typeof template === "object" && typeof stored === "object" &&
         !Array.isArray(template) && !Array.isArray(stored)) {
-        return { ...stored, ...Object.fromEntries(Object.entries(template).map(([key, value]) => [key, mergeDefaults(value, stored[key])])) };
+        return { ...stored, ...Object.fromEntries(Object.entries(template).map(([field, value]) => [field, mergeDefaults(value, stored[field], field)])) };
     }
     if (Array.isArray(template) && Array.isArray(stored) && template.length) {
         return stored.map((item, index) => {
             const objects = template.filter((sample): sample is Record<string, ContentValue> => sample !== null && typeof sample === "object" && !Array.isArray(sample));
-            if (!objects.length || !item || typeof item !== "object" || Array.isArray(item)) return item;
+            if (!objects.length || !item || typeof item !== "object" || Array.isArray(item)) return typeof item === "string" ? mergeDefaults(item, item, key) : item;
             const sample = objects.find(entry => "id" in entry && "id" in item && entry.id === item.id) ??
                 objects.find(entry => Object.keys(entry).every(key => Object.hasOwn(item, key))) ?? objects[index] ?? objects[0];
-            return mergeDefaults(sample, { ...item });
+            return mergeDefaults(sample, item, key);
         });
     }
     return stored;
@@ -112,7 +121,9 @@ export function workshopArchives(published: PublishedDocuments) {
 }
 
 export function validBuiltinContent(value: unknown, samples: ContentValue[], key: string): value is ContentValue {
-    const sample = samples[0];
+    const sample = samples.find(item => typeof item === typeof value &&
+        (item === null) === (value === null) && Array.isArray(item) === Array.isArray(value));
+    if (sample === undefined) return false;
     if (typeof value === "string" && typeof sample === "string") {
         if (value.length > 16000) return false;
         if (!value || samples.includes(value)) return true;

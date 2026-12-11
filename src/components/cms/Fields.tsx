@@ -110,6 +110,7 @@ function ImageField({ label, value, onChange, onUploadActivity }: {
 function FieldList({ name, value, samples, onChange, onUploadActivity }: FieldProps & { value: ContentValue[] }) {
     const available = samples.flatMap(sample => Array.isArray(sample) ? sample : []);
     const items = listItemSamples(name, available);
+    const sample = items.find(item => typeof item === typeof value[0]) ?? items[0];
     const label = fieldLabel(name);
     const [openItem, setOpenItem] = useState<number>();
     function move(from: number, to: number) {
@@ -144,7 +145,7 @@ function FieldList({ name, value, samples, onChange, onUploadActivity }: FieldPr
                 );
             })}
             {items.length > 0 && (
-                <button type="button" className="cms-button cms-button--outline" onClick={() => { setOpenItem(value.length); onChange(() => [...value, blank(items[0])]); }}>
+                <button type="button" className="cms-button cms-button--outline" onClick={() => { setOpenItem(value.length); onChange(() => [...value, blank(sample)]); }}>
                     <Plus size={16} aria-hidden />{name === "gallery" || name === "images" ? "Add photo" : "Add item"}
                 </button>
             )}

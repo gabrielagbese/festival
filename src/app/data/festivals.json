@@ -324,7 +324,7 @@
             {
                 "name": "Amarii",
                 "bio": "Artiste",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -334,7 +334,7 @@
             {
                 "name": "Confido",
                 "bio": "Spoken Word / Performance Artist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -343,7 +343,7 @@
             {
                 "name": "Justin MuziQ",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -352,7 +352,7 @@
             {
                 "name": "Nickelle",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -361,7 +361,7 @@
             {
                 "name": "Benny Ats",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -370,7 +370,7 @@
             {
                 "name": "Heynicole",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -379,7 +379,7 @@
             {
                 "name": "Cedric",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -388,7 +388,7 @@
             {
                 "name": "Shekwolo",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -397,7 +397,7 @@
             {
                 "name": "Wana",
                 "bio": "Musician/Performance Artsist",
-                "image": "/speakers/mike-chen.jpg",
+                "image": "",
                 "socials": {
                     "twitter": "https://twitter.com/mikechen",
                     "linkedin": "https://linkedin.com/in/mikechen"
@@ -482,12 +482,12 @@
             {
                 "name": "Connected Home",
                 "description": "Explore the latest in smart home technology",
-                "image": "/exhibitions/connected-home.jpg"
+                "image": ""
             },
             {
                 "name": "Future of Work",
                 "description": "Discover how technology is reshaping the workplace",
-                "image": "/exhibitions/future-work.jpg"
+                "image": ""
             }
         ],
         "gallery": [
@@ -779,12 +779,12 @@
             {
                 "name": "Connected Home",
                 "description": "Explore the latest in smart home technology",
-                "image": "/exhibitions/connected-home.jpg"
+                "image": ""
             },
             {
                 "name": "Future of Work",
                 "description": "Discover how technology is reshaping the workplace",
-                "image": "/exhibitions/future-work.jpg"
+                "image": ""
             }
         ],
         "gallery": [

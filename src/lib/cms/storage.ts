@@ -236,7 +236,7 @@ export async function writeDocument(id: string, revision: string, update: (curre
             if (current?.published !== undefined) {
                 await transaction.execute({
                     sql: "INSERT INTO cms_history VALUES (?,?,?,?)",
-                    args: [id, randomUUID(), JSON.stringify(current.published), new Date().toISOString()],
+                    args: [id, randomUUID(), JSON.stringify(current.published), current.publishedAt ?? new Date().toISOString()],
                 });
                 await transaction.execute({
                     sql: "DELETE FROM cms_history WHERE id=? AND rowid NOT IN (SELECT rowid FROM cms_history WHERE id=? ORDER BY created DESC,rowid DESC LIMIT 30)",

@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import sharp from "sharp";
-import { mergeDefaults, defaults } from "../src/lib/cms/defaults";
+import { builtinEntries, builtinTemplate, mergeDefaults, defaults, validBuiltinContent } from "../src/lib/cms/defaults";
+import imageIndex from "../src/app/data/cms-image-paths.json";
+import { imagePaths } from "../src/lib/cms/media-path";
 import { googleCmsConfig } from "../src/lib/cms/google-config";
 import { isImage, newPageContent, validEventDate } from "../src/lib/cms/model";
 
@@ -17,6 +19,16 @@ test("older drafts receive missing fields and retain edited text", () => {
     assert.equal(validEventDate("2027-12-11"), true);
     assert.equal(validEventDate("2027-02-29"), false);
     assert.equal(isImage("https://external.example/image.webp"), false);
+});
+
+test("every built-in entry can be saved and its bundled images exist", () => {
+    const files = new Set(imageIndex);
+    for (const { id } of builtinEntries) {
+        const template = builtinTemplate(id);
+        const restored = mergeDefaults(template, structuredClone(template));
+        assert.equal(validBuiltinContent(restored, [template], id), true, id);
+        assert.deepEqual(imagePaths(restored).filter(path => !files.has(path)), [], id);
+    }
 });
 
 test("Google configuration canonicalizes the production callback and normalizes the allowlist", () => {
@@ -85,7 +97,9 @@ test("storage migrates older content, isolates revisions, and protects media for
         assert.equal((await readPublication()).redirects["workshop:example"], "workshop:new-address");
         const hidden = await writeDocument("workshop:new-address", renamed.revision, () => ({ draft: legacy, draftAt: at }), true);
         assert.equal(await imageIsPublished(file), false);
-        assert.deepEqual((await readHistory("workshop:new-address"))[0].value, draft);
+        const [priorPublication] = await readHistory("workshop:new-address");
+        assert.deepEqual(priorPublication.value, draft);
+        assert.equal(priorPublication.saved, at);
         await assert.rejects(deleteAsset(url), /used in a draft, live page, or saved version/);
         await refreshPublicationBackup();
         assert.equal(Object.hasOwn((await publicationBackup())!.documents, "workshop:new-address"), false);
