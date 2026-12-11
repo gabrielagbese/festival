@@ -9,6 +9,7 @@ import { cmsDatabase, cmsQuery, cmsWrite } from "./database";
 import { assetFile, assetFiles, imagePaths, mediaFilename } from "./media-path";
 import imageIndex from "@/app/data/cms-image-paths.json";
 import type { CmsDocument, ContentValue } from "./model";
+import { vercelSnapshotName } from "./vercel-overview";
 
 type Documents = Record<string, CmsDocument>;
 type Published = { documents: Record<string, ContentValue>; redirects: Record<string, string>; generation: number };
@@ -45,6 +46,11 @@ async function readJson<T>(name: string): Promise<{ value: T; etag?: string } | 
     } catch (error) {
         if (!missing(error)) throw error;
     }
+}
+
+export async function readVercelSnapshot() {
+    if (storageMode() === "disabled") return;
+    return (await readJson<unknown>(vercelSnapshotName))?.value;
 }
 
 async function indexPublished(transaction: Transaction, id: string, published?: ContentValue) {

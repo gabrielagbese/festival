@@ -57,3 +57,5 @@ To test Google locally, register `http://localhost:3000/api/cms/google/callback`
 Each page has its own revision. If another editor saves the same page, review their latest saved content before loading it or keeping your edits. **Save draft** enables a signed-in preview. **Published versions** restores a previous publication to a draft for review. A custom page can change its URL or be deleted after it is unpublished. The media library lets editors reuse uploaded images and remove images that are absent from drafts, publications, and saved versions.
 
 Run `npm run test:cms`, `npm run lint`, and `npm run build` to check the studio before deploying.
+
+The studio’s **Analytics** tab shows Vercel traffic, deployments, domains, Speed Insights status, and the number of uploads in the CMS. Set the four `CMS_VERCEL_*` variables in `.env.example` for live API reads. With an authenticated, linked Vercel CLI, run `npx tsx scripts/sync-vercel-analytics.ts` to import a local snapshot. For a production snapshot, run the same command with `--production` and supply the private CMS Blob token in the environment. The tab displays the snapshot’s collection time.

@@ -3,19 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { ArrowUpRight, ChevronRight, Globe2, Image as ImageIcon, LayoutTemplate, LockKeyhole, LogOut, Plus, UsersRound } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesColumnIncreasing, ChevronRight, Globe2, Image as ImageIcon, LayoutTemplate, LockKeyhole, LogOut, Plus, UsersRound } from "lucide-react";
+import StudioBrand from "./StudioBrand";
 import { CmsRequestError, cmsRequest, ContentFields } from "./Fields";
 import { newPageContent, pageId, pageIdentity, pageKinds, pageLabels, pagePath,
     type CmsDocument, type ContentValue, type EditorEntry, type PageKind } from "@/lib/cms/model";
-
-function StudioBrand() {
-    return (
-        <div className="cms-brand">
-            <span className="cms-brand-mark">C</span>
-            <div><strong>CAVIC</strong><span>Content Studio</span></div>
-        </div>
-    );
-}
 
 const subscribe = () => () => {};
 const clientReady = () => true;
@@ -346,6 +338,10 @@ export function CmsEditor({ entries: initialEntries, storage, unavailable }: Edi
                     setNotice("");
                     setNewPageForm(true);
                 }}><Plus size={17} aria-hidden />New page</button>
+                <Link className="cms-nav-item cms-analytics-nav" href="/cms/analytics" prefetch={false}
+                    onClick={event => { if (busy || !mayLeave()) event.preventDefault(); }}>
+                    <ChartNoAxesColumnIncreasing size={17} aria-hidden />Analytics
+                </Link>
                 <div className="cms-mobile-nav">
                     <label htmlFor="cms-mobile-page">Editable pages</label>
                     <select id="cms-mobile-page" disabled={busy || !ready} value={!newPageForm && entrySaved ? selected.id : ""} onChange={event => {
