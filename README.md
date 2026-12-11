@@ -41,6 +41,19 @@ Open `/cms` to edit the home page, sponsors, gallery and edition pages. Use **Ne
 
 **Save draft** keeps edits in the studio. **Publish** updates the public site, and **Unpublish** takes a custom page offline while keeping its draft. To replace a picture or sponsor logo, open its image field, upload the replacement, then publish. Uploads accept images up to 4 MB and convert them to WebP. Festival archive images are bundled in `public/images/cavic/`. The studio serves new uploads through the site's `/media/cms/` URLs backed by Vercel Blob in production. To reuse a bundled image in the studio, enter its site path.
 
-On Vercel, connect a **private** Blob store to the project. The integration supplies `BLOB_READ_WRITE_TOKEN`. Set the server-only `CMS_PASSWORD` to a generated password of at least 24 characters (for example, use `openssl rand -hex 24`). Set `CMS_BLOB_READ_WRITE_TOKEN` only when pointing the studio at a separate private store. Use a separate store for Preview if Preview editors will publish test content.
+On Vercel, connect a **private** Blob store to the project. The integration supplies `BLOB_READ_WRITE_TOKEN`. Set the server-only `CMS_PASSWORD` to a generated password of at least 24 characters (for example, use `openssl rand -hex 24`). Set `CMS_BLOB_READ_WRITE_TOKEN` only when pointing the studio at a separate private store. The studio uses the project’s Turso database for sessions, drafts and published records. Set `CMS_DATABASE_URL` and `CMS_DATABASE_AUTH_TOKEN` for a dedicated database. Give Preview a separate database and private Blob store before using it for test publishing. The first load imports the existing CMS documents from Blob. Published content is also backed up to a separate private Blob object.
 
 For a loopback-only test login, run `CMS_DEV_PASSWORD=admin npm run dev -- --hostname 127.0.0.1`. For regular local development, set `CMS_PASSWORD` in `.env.local`, run `npm install` and `npm run dev`, then visit `http://localhost:3000/cms`. The development server stores editorial changes in the Git-ignored `data/cms/` directory. To test a private store locally, set its token and run `npm run build` followed by `npm start`.
+
+### Google sign-in for the studio
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), create a **Web application** OAuth client. Add `https://www.cavicfestival.africa/api/cms/google/callback` under **Authorized redirect URIs**. If the app is in Testing, add your approved editors as Google test users.
+2. In Vercel, set `CMS_GOOGLE_CLIENT_ID` and `CMS_GOOGLE_CLIENT_SECRET` from the OAuth client. Set `CMS_GOOGLE_EMAILS` to a comma-separated list of approved Gmail or Google Workspace email addresses, and `CMS_GOOGLE_ORIGIN` to `https://www.cavicfestival.africa`.
+3. Deploy the site and open `/cms`. Once Google is configured, the studio uses Google sign-in. Removing an address from the allowlist and redeploying revokes that editor’s studio session. Set `CMS_AUTH_MODE=google` to keep password sign-in disabled if Google credentials are missing during a rotation.
+
+To test Google locally, register `http://localhost:3000/api/cms/google/callback` with a development OAuth client and set `CMS_GOOGLE_ORIGIN=http://localhost:3000` alongside that client's credentials and allowlist. The loopback-only test password is still available when you set `CMS_DEV_PASSWORD`.
+
+
+Each page has its own revision. If another editor saves the same page, review their latest saved content before loading it or keeping your edits. **Save draft** enables a signed-in preview. **Published versions** restores a previous publication to a draft for review. A custom page can change its URL or be deleted after it is unpublished. The media library lets editors reuse uploaded images and remove images that are absent from drafts, publications, and saved versions.
+
+Run `npm run test:cms`, `npm run lint`, and `npm run build` to check the studio before deploying.

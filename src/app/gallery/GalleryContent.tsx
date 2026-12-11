@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 import Link from "next/link";
 import {
     type ComponentProps,
@@ -26,13 +26,15 @@ import {
     MapPin,
     Play,
 } from "lucide-react";
-import type { festivalArchives, homePageData, workshopArchives } from "@/lib/cms/defaults";
-import { isImage } from "@/lib/cms/model";
+import type { defaults, festivalArchives, homePageData, workshopArchives } from "@/lib/cms/defaults";
+import { isImage, type PublicPage } from "@/lib/cms/model";
 type GalleryData = {
     festivalsData: ReturnType<typeof festivalArchives>;
     homeData: ReturnType<typeof homePageData>;
     workshopsData: ReturnType<typeof workshopArchives>;
     currentPoster: string;
+    customPages: PublicPage[];
+    currentWorkshop: typeof defaults["edition:workshop:2026"];
 };
 import { Button } from "@/components/ui/button";
 import {
@@ -203,7 +205,7 @@ const getHeroSlides = ({ festivalsData, homeData }: GalleryData): HeroSlide[] =>
     return [...archiveSlides, ...homeSlides].slice(0, 8);
 };
 
-function buildItems({ festivalsData, homeData, workshopsData, currentPoster }: GalleryData): MediaItem[] {
+function buildItems({ festivalsData, homeData, workshopsData, currentPoster, customPages, currentWorkshop }: GalleryData): MediaItem[] {
     const { addPhoto, photos } = createPhotoCollector();
     const items = (Object.entries(festivalsData) as [FestivalYear, Festival][])
         .sort(([a], [b]) => Number(b) - Number(a))
@@ -379,8 +381,22 @@ function buildItems({ festivalsData, homeData, workshopsData, currentPoster }: G
         category: "Flyers",
     });
 
+    customPages.forEach(page => {
+        const year = /^\d{4}$/.test(page.slug) ? page.slug : page.content.date.match(/^\d{4}/)?.[0] || "Archive";
+        page.content.gallery.forEach((photo, i) => addPhoto({
+            id: `${page.kind}-${page.slug}-${i}`, title: photo.alt || page.content.title,
+            year, image: photo.image, location: page.content.location,
+            category: page.kind === "workshop" ? "Workshops" : "Festival",
+        }));
+    });
+    currentWorkshop.speakers.forEach((speaker, i) => addPhoto({
+        id: `2026-workshop-speaker-${i}`, title: speaker.name, image: speaker.image,
+        description: speaker.bio, year: "2026", category: "Workshops",
+    }));
+
     (Object.entries(workshopsData) as [string, (typeof workshopsData)[keyof typeof workshopsData]][]).forEach(
         ([year, workshops]) => {
+            if (year === "2026") return;
             workshops.forEach((workshop, workshopIndex) => {
                 workshop.speakers.forEach((speaker, speakerIndex) => {
                     addPhoto({

@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowUpRight, ChevronRight, Globe2, Image as ImageIcon, LayoutTemplate, LockKeyhole, LogOut, Plus, UsersRound } from "lucide-react";
-import { cmsRequest, ContentFields } from "./Fields";
+import { CmsRequestError, cmsRequest, ContentFields } from "./Fields";
 import { newPageContent, pageId, pageIdentity, pageKinds, pageLabels, pagePath,
-    type ContentValue, type EditorEntry, type PageKind } from "@/lib/cms/model";
+    type CmsDocument, type ContentValue, type EditorEntry, type PageKind } from "@/lib/cms/model";
 
 function StudioBrand() {
     return (
@@ -16,15 +17,20 @@ function StudioBrand() {
     );
 }
 
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 const jsonHeaders = { "Content-Type": "application/json" };
 
-export function CmsLogin({ configured }: { configured: boolean }) {
+export function CmsLogin({ googleEnabled, passwordEnabled, notice }: {
+    googleEnabled: boolean;
+    passwordEnabled: boolean;
+    notice?: string;
+}) {
     const [password, setPassword] = useState("");
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const [ready, setReady] = useState(false);
-
-    useEffect(() => setReady(true), []);
+    const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
 
     async function signIn(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -47,10 +53,18 @@ export function CmsLogin({ configured }: { configured: boolean }) {
                 <StudioBrand />
                 <h1>Sign in to the studio</h1>
                 <p>Manage pages, photos and partners for Cavic Festival.</p>
-                {configured ? (
-                    <form onSubmit={signIn}>
+                {notice && <p role="alert" className="cms-error">{notice}</p>}
+                {googleEnabled && (
+                    // OAuth needs a top-level request with no Next.js prefetch.
+                    // eslint-disable-next-line @next/next/no-html-link-for-pages
+                    <a className="cms-google-signin" href="/api/cms/google">
+                        <Image src="/google-sign-in.png" alt="Sign in with Google" width={180} height={40} unoptimized />
+                    </a>
+                )}
+                {passwordEnabled && (
+                    <form className={googleEnabled ? "cms-local-signin" : undefined} onSubmit={signIn}>
                         <div className="cms-field">
-                            <label htmlFor="cms-password">Studio password</label>
+                            <label htmlFor="cms-password">{googleEnabled ? "Local test password" : "Studio password"}</label>
                             <input id="cms-password" type="password" autoComplete="current-password" maxLength={256}
                                 required disabled={!ready || busy} value={password} onChange={event => setPassword(event.target.value)} />
                         </div>
@@ -59,7 +73,10 @@ export function CmsLogin({ configured }: { configured: boolean }) {
                             <LockKeyhole size={16} aria-hidden />{busy ? "Signing in…" : "Sign in"}
                         </button>
                     </form>
-                ) : <p className="cms-notice">CMS sign-in needs a CMS_PASSWORD of at least 24 characters.</p>}
+                )}
+                {!googleEnabled && !passwordEnabled && (
+                    <p className="cms-notice">Studio sign-in needs to be configured. Contact the site administrator.</p>
+                )}
                 <Link href="/" className="cms-site-link">Back to the festival <ArrowUpRight size={14} aria-hidden /></Link>
             </div>
             <div className="cms-login-art" aria-hidden="true"><span>C</span></div>
@@ -67,11 +84,13 @@ export function CmsLogin({ configured }: { configured: boolean }) {
     );
 }
 
-type SaveAction = "draft" | "publish" | "unpublish";
-type SaveResult = { revision: string; live: boolean; hasDraft: boolean };
+type SaveAction = "draft" | "publish" | "unpublish" | "restore" | "rename" | "delete";
+type SaveResult = { revision: string; live: boolean; hasDraft: boolean; value: ContentValue; warning?: string };
+type Version = { version: string; saved: string };
+type Asset = { path: string; uploaded: string };
+type Conflict = { document: CmsDocument; revision: string } | null;
 type EditorProps = {
     entries: EditorEntry[];
-    revision: string;
     storage: "local" | "blob" | "disabled";
     unavailable?: boolean;
 };
@@ -116,23 +135,26 @@ function NewPageForm({ onCreate, onCancel }: { onCreate: (kind: PageKind, slug: 
     );
 }
 
-export function CmsEditor({ entries: initialEntries, revision: initialRevision, storage, unavailable }: EditorProps) {
+export function CmsEditor({ entries: initialEntries, storage, unavailable }: EditorProps) {
     const [entries, setEntries] = useState(initialEntries);
     const [selected, setSelected] = useState<EditorEntry | undefined>(initialEntries[0]);
     const [value, setValue] = useState<ContentValue>(initialEntries[0]?.value ?? null);
-    const [revision, setRevision] = useState(initialRevision);
+    const [conflict, setConflict] = useState<Conflict>();
+    const [versions, setVersions] = useState<Version[]>();
+    const [assets, setAssets] = useState<Asset[]>();
+    const [loadPanel, setLoadPanel] = useState(false);
+    const [renaming, setRenaming] = useState(false);
+    const [target, setTarget] = useState("");
     const [newPageForm, setNewPageForm] = useState(false);
     const [saving, setSaving] = useState<SaveAction | "signout" | null>(null);
     const [uploads, setUploads] = useState(0);
     const [dirty, setDirty] = useState(false);
-    const [ready, setReady] = useState(false);
+    const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
     const [notice, setNotice] = useState("");
     const [error, setError] = useState("");
-    const busy = Boolean(saving || uploads);
+    const busy = Boolean(saving || uploads || loadPanel);
     const disabled = storage === "disabled" || busy || !ready;
     const entrySaved = selected && entries.some(entry => entry.id === selected.id);
-
-    useEffect(() => setReady(true), []);
 
     useEffect(() => {
         if (!dirty) return;
@@ -153,6 +175,10 @@ export function CmsEditor({ entries: initialEntries, revision: initialRevision, 
         setError("");
         setNotice("");
         setNewPageForm(false);
+        setConflict(undefined);
+        setVersions(undefined);
+        setAssets(undefined);
+        setRenaming(false);
     }
 
     function newPage(kind: PageKind, slug: string) {
@@ -163,33 +189,136 @@ export function CmsEditor({ entries: initialEntries, revision: initialRevision, 
         }
         const entry: EditorEntry = {
             id, label: `New ${pageLabels[kind].toLowerCase()}`, href, kind, slug,
-            group: "Custom pages", template: newPageContent, value: newPageContent, live: false, hasDraft: true,
+            group: "Custom pages", revision: "", template: newPageContent, value: newPageContent, live: false, hasDraft: true,
         };
         open(entry);
     }
 
-    async function save(action: SaveAction) {
-        if (!selected || disabled) return;
-        if (action === "unpublish" && !window.confirm("Remove this page from the public site? You can publish it again later.")) return;
+    function updateEntry(saved: EditorEntry, priorId: string, keepEdits = false) {
+        setSelected(saved);
+        setEntries(current => current.some(entry => entry.id === priorId)
+            ? current.map(entry => entry.id === priorId ? saved : entry)
+            : [...current, saved]);
+        if (!keepEdits) {
+            setValue(saved.value);
+            setDirty(false);
+        }
+    }
+
+    function resolveConflict(keepEdits: boolean) {
+        if (!selected || conflict === undefined) return;
+        setConflict(undefined);
+        setError("");
+        if (conflict) {
+            const { revision, document } = conflict;
+            updateEntry({ ...selected, revision, value: document.draft,
+                live: !selected.kind || document.published !== undefined,
+                hasDraft: JSON.stringify(document.draft) !== JSON.stringify(document.published),
+            }, selected.id, keepEdits);
+        } else if (selected.kind) {
+            setEntries(current => current.filter(entry => entry.id !== selected.id));
+            if (keepEdits) setSelected({ ...selected, revision: "", live: false, hasDraft: true });
+            else {
+                const first = entries.find(entry => entry.id !== selected.id);
+                setSelected(first);
+                setValue(first?.value ?? null);
+                setDirty(false);
+            }
+        }
+        if (keepEdits) {
+            setDirty(true);
+            setNotice("Your edits are ready to save against the latest version.");
+        }
+    }
+
+    function handleError(error: unknown) {
+        if (error instanceof CmsRequestError && error.latest !== undefined) setConflict(error.latest);
+        setError(error instanceof Error ? error.message : "Could not complete the request.");
+    }
+
+    async function save(action: SaveAction, extra: { version?: string; target?: string } = {}) {
+        if (!selected || disabled || conflict !== undefined) return;
+        if (action === "unpublish" && !window.confirm("Remove this page from the public site? Your draft will be kept.")) return;
+        if (action === "delete" && !window.confirm("Delete this page and its saved versions?")) return;
+        if ((action === "restore" || action === "delete") && !mayLeave()) return;
         setSaving(action);
         setError("");
         setNotice("");
         try {
             const result = await cmsRequest<SaveResult>("/api/cms", {
                 method: "PUT", headers: jsonHeaders,
-                body: JSON.stringify({ action, revision, id: selected.id, kind: selected.kind, slug: selected.slug, value }),
+                body: JSON.stringify({ action, id: selected.id, kind: selected.kind, slug: selected.slug,
+                    revision: selected.revision, value, ...extra }),
             });
-            const label = selected.kind ? (value as typeof newPageContent).title.trim() || selected.label : selected.label;
-            const saved = { ...selected, value, label, live: result.live, hasDraft: result.hasDraft };
-            setSelected(saved);
-            setEntries(current => entrySaved ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
-            setRevision(result.revision);
-            setDirty(false);
-            setNotice({ draft: "Draft saved.", publish: "Published to the festival site.", unpublish: "Page unpublished. Your draft is saved." }[action]);
+            if (action === "delete") {
+                const remaining = entries.filter(entry => entry.id !== selected.id);
+                setSelected(remaining[0]);
+                setValue(remaining[0]?.value ?? null);
+                setEntries(remaining);
+                setDirty(false);
+                setVersions(undefined);
+                setRenaming(false);
+            } else if (action === "rename" && selected.kind && extra.target) {
+                const slug = extra.target;
+                updateEntry({ ...selected, id: pageId(selected.kind, slug), slug, href: pagePath(selected.kind, slug),
+                    revision: result.revision }, selected.id, true);
+                setRenaming(false);
+            } else {
+                const label = selected.kind ? (result.value as typeof newPageContent).title.trim() || selected.label : selected.label;
+                updateEntry({ ...selected, value: result.value, label, revision: result.revision,
+                    live: result.live, hasDraft: result.hasDraft }, selected.id);
+                if (action === "publish") setVersions(undefined);
+            }
+            setNotice(result.warning || {
+                draft: "Draft saved.", publish: "Published to the festival site.", unpublish: "Page unpublished. Your draft is saved.",
+                restore: "Version restored to draft.", rename: "Page address updated.", delete: "Page deleted.",
+            }[action]);
         } catch (error) {
-            setError(error instanceof Error ? error.message : "Could not save.");
+            handleError(error);
         } finally {
             setSaving(null);
+        }
+    }
+
+    async function openVersions(id: string) {
+        if (versions) { setVersions(undefined); return; }
+        setLoadPanel(true);
+        setError("");
+        try {
+            const result = await cmsRequest<{ versions: Version[] }>(`/api/cms?id=${encodeURIComponent(id)}`, {});
+            setVersions(result.versions);
+        } catch (error) {
+            handleError(error);
+        } finally {
+            setLoadPanel(false);
+        }
+    }
+
+    async function openAssets() {
+        if (assets) { setAssets(undefined); return; }
+        setLoadPanel(true);
+        setError("");
+        try {
+            const result = await cmsRequest<{ assets: Asset[] }>("/api/cms/media", {});
+            setAssets(result.assets);
+        } catch (error) {
+            handleError(error);
+        } finally {
+            setLoadPanel(false);
+        }
+    }
+
+    async function removeAsset(path: string) {
+        if (dirty || !window.confirm("Permanently delete this unused image?")) return;
+        setLoadPanel(true);
+        setError("");
+        try {
+            await cmsRequest("/api/cms/media", { method: "DELETE", headers: jsonHeaders, body: JSON.stringify({ path }) });
+            setAssets(current => current?.filter(asset => asset.path !== path));
+        } catch (error) {
+            handleError(error);
+        } finally {
+            setLoadPanel(false);
         }
     }
 
@@ -255,6 +384,7 @@ export function CmsEditor({ entries: initialEntries, revision: initialRevision, 
                     })}
                 </nav>
                 <div className="cms-sidebar-footer">
+                    <button type="button" disabled={disabled} aria-expanded={!!assets} onClick={openAssets}><ImageIcon size={15} aria-hidden />Media library</button>
                     <Link href="/" target="_blank">View festival site <ArrowUpRight size={15} aria-hidden /></Link>
                     <button type="button" disabled={busy} onClick={signOut}><LogOut size={15} aria-hidden />Sign out</button>
                 </div>
@@ -270,18 +400,79 @@ export function CmsEditor({ entries: initialEntries, revision: initialRevision, 
                         <div className="cms-head-actions">
                             <span className={`cms-status ${selected.live ? "cms-status--live" : ""}`}>{selected.live ? "Live" : "Draft"}</span>
                             {selected.hasDraft && selected.live && <span className="cms-hint">Unpublished edits</span>}
+                            {entrySaved && selected.hasDraft && <a className="cms-button cms-button--outline" target="_blank" rel="noopener" href={`/cms/preview?id=${encodeURIComponent(selected.id)}`}>Preview saved draft <ArrowUpRight size={15} aria-hidden /></a>}
                             {selected.live && <Link className="cms-button cms-button--outline" href={selected.href} target="_blank">View live <ArrowUpRight size={15} aria-hidden /></Link>}
                         </div>
                     )}
                 </header>
                 {storage !== "blob" && <div className="cms-notice">
                     {storage === "local" ? "Local storage. Changes are saved on this computer." :
-                        unavailable ? "The CMS could not read its Vercel Blob store. Check the store connection and reload." :
+                        unavailable ? "The CMS could not read its storage. Check the database and Blob connections." :
                         "Connect a private Vercel Blob store to enable saving and uploads."}
                 </div>}
+                {assets && (
+                    <section className="cms-panel cms-management" aria-label="Media library">
+                        <h2>Media library</h2>
+                        {!assets.length && <p>Images uploaded from your page fields appear here.</p>}
+                        {dirty && <p>Save your edits before removing images.</p>}
+                        <div className="cms-assets">
+                            {assets.map(asset => (
+                                <div key={asset.path}>
+                                    <div className="cms-image-preview"><Image src={asset.path} width={88} height={72} alt="" unoptimized /></div>
+                                    <button type="button" className="cms-button cms-button--outline" disabled={busy} onClick={async () => {
+                                        try { await navigator.clipboard.writeText(asset.path); setNotice("Image path copied."); }
+                                        catch (error) { handleError(error); }
+                                    }}>Copy path</button>
+                                    <button type="button" className="cms-button cms-button--quiet" disabled={busy || dirty}
+                                        onClick={() => removeAsset(asset.path)}>Delete image</button>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                )}
                 {newPageForm ? <NewPageForm onCreate={newPage} onCancel={() => { setNewPageForm(false); if (selected) setValue(selected.value); }} /> :
                     selected && (
                         <>
+                            {conflict !== undefined && (
+                                <div className="cms-notice" role="alert">
+                                    <p>{error}</p>
+                                    {conflict && <details><summary>Review latest saved content</summary><pre className="cms-conflict-content">{JSON.stringify(conflict.document.draft, null, 2)}</pre></details>}
+                                    <div className="cms-toolbar">
+                                        <button type="button" className="cms-button cms-button--outline" onClick={() => resolveConflict(false)}>Load latest</button>
+                                        <button type="button" className="cms-button cms-button--outline" onClick={() => resolveConflict(true)}>Keep my edits</button>
+                                    </div>
+                                </div>
+                            )}
+                            {entrySaved && (
+                                <section className="cms-panel cms-management" aria-label="Page management">
+                                    <div className="cms-toolbar">
+                                        <button type="button" className="cms-button cms-button--outline" disabled={disabled}
+                                            aria-expanded={!!versions} onClick={() => openVersions(selected.id)}>Published versions</button>
+                                        {selected.kind && <button type="button" className="cms-button cms-button--outline" disabled={disabled}
+                                            aria-expanded={renaming} onClick={() => { setTarget(selected.slug || ""); setRenaming(!renaming); }}>Change URL</button>}
+                                        {selected.kind && !selected.live && <button type="button" className="cms-button cms-button--quiet" disabled={disabled}
+                                            onClick={() => save("delete")}>Delete page</button>}
+                                    </div>
+                                    {renaming && (
+                                        <form className="cms-toolbar cms-address" onSubmit={event => { event.preventDefault(); void save("rename", { target: target.trim() }); }}>
+                                            <div className="cms-field">
+                                                <label htmlFor="cms-rename">{selected.kind === "promo" ? "New year" : "New URL slug"}</label>
+                                                <input id="cms-rename" required maxLength={80} value={target} onChange={event => setTarget(event.target.value)} />
+                                            </div>
+                                            <button className="cms-button cms-button--primary" disabled={disabled || target.trim() === selected.slug}>Update URL</button>
+                                        </form>
+                                    )}
+                                    {versions && (versions.length ? (
+                                        <ul className="cms-versions">
+                                            {versions.map(version => <li key={version.version}>
+                                                <time dateTime={version.saved}>{new Date(version.saved).toLocaleString()}</time>
+                                                <button type="button" className="cms-button cms-button--outline" disabled={disabled}
+                                                    onClick={() => save("restore", { version: version.version })}>Restore to draft</button>
+                                            </li>)}
+                                        </ul>
+                                    ) : <p>No versions have been published from the studio.</p>)}
+                                </section>
+                            )}
                             <fieldset className="cms-panel cms-content-panel" disabled={disabled} key={selected.id}>
                                 <legend>Content</legend>
                                 <ContentFields root name={selected.id.startsWith("archive:workshop") ? "workshops" : selected.id}
@@ -295,17 +486,17 @@ export function CmsEditor({ entries: initialEntries, revision: initialRevision, 
                                 </div>
                                 <div className="cms-toolbar">
                                     {selected.kind && selected.live && <button type="button" className="cms-button cms-button--quiet" disabled={disabled} onClick={() => save("unpublish")}>Unpublish</button>}
-                                    <button type="button" className="cms-button cms-button--outline" disabled={disabled || (!dirty && !!entrySaved)} onClick={() => save("draft")}>
+                                    <button type="button" className="cms-button cms-button--outline" disabled={disabled || conflict !== undefined || (!dirty && !!entrySaved)} onClick={() => save("draft")}>
                                         {saving === "draft" ? "Saving…" : "Save draft"}
                                     </button>
-                                    <button type="button" className="cms-button cms-button--primary" disabled={disabled || (!dirty && !selected.hasDraft)} onClick={() => save("publish")}>
+                                    <button type="button" className="cms-button cms-button--primary" disabled={disabled || conflict !== undefined || (!dirty && !selected.hasDraft)} onClick={() => save("publish")}>
                                         {saving === "publish" ? "Publishing…" : "Publish"}
                                     </button>
                                 </div>
                             </div>
                         </>
                     )}
-                {error && <p role="alert" className="cms-error cms-request-error">{error}</p>}
+                {error && conflict === undefined && <p role="alert" className="cms-error cms-request-error">{error}</p>}
             </div>
         </div>
     );

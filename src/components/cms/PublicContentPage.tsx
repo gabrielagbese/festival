@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react";
 import { SponsorCarousel } from "@/components/SponsorCarousel";

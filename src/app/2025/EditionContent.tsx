@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 import {
     Globe,
     BookOpen,
@@ -22,12 +22,15 @@ import {
 import { useState, useRef, useEffect } from "react";
 import type { defaults } from "@/lib/cms/defaults";
 
-export default function CavicFestival2025({ festivalData }: { festivalData: typeof defaults["edition:2025"] }) {
+type Edition = typeof defaults["edition:2025"];
+type Speaker = Edition["speakers"][number];
+
+export default function CavicFestival2025({ festivalData }: { festivalData: Edition }) {
     const [isMuted, setIsMuted] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
-    const videoRef = useRef(null);
-    const videoContainerRef = useRef(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const videoContainerRef = useRef<HTMLDivElement>(null);
 
     // Scroll-triggered play functionality
     useEffect(() => {
@@ -84,15 +87,12 @@ export default function CavicFestival2025({ festivalData }: { festivalData: type
     };
 
     const toggleFullscreen = () => {
-        if (videoRef.current) {
-            if (videoRef.current.requestFullscreen) {
-                videoRef.current.requestFullscreen();
-            } else if (videoRef.current.webkitRequestFullscreen) {
-                videoRef.current.webkitRequestFullscreen();
-            } else if (videoRef.current.msRequestFullscreen) {
-                videoRef.current.msRequestFullscreen();
-            }
-        }
+        const video = videoRef.current as (HTMLVideoElement & {
+            webkitRequestFullscreen?: () => void; msRequestFullscreen?: () => void;
+        }) | null;
+        if (video?.requestFullscreen) void video.requestFullscreen();
+        else if (video?.webkitRequestFullscreen) video.webkitRequestFullscreen();
+        else video?.msRequestFullscreen?.();
     };
 
     if (!festivalData) {
@@ -192,7 +192,7 @@ export default function CavicFestival2025({ festivalData }: { festivalData: type
     );
 }
 
-function IntroductionSection({ data }) {
+function IntroductionSection({ data }: { data: Edition["introduction"] }) {
     if (!data) {
         return null;
     }
@@ -212,7 +212,7 @@ function IntroductionSection({ data }) {
 }
 
 function FestivalSpeakersSection() {
-    const [selectedSpeaker, setSelectedSpeaker] = useState(null);
+    const [selectedSpeaker, setSelectedSpeaker] = useState<{ name: string; role: string; image: string; bio: string } | null>(null);
 
     const festivalSpeakers = [
         {
@@ -343,7 +343,7 @@ function FestivalSpeakersSection() {
     );
 }
 
-function CallToParticipateSection({ data }) {
+function CallToParticipateSection({ data }: { data: Edition["callToParticipate"] }) {
     if (!data) {
         return null;
     }
@@ -452,7 +452,7 @@ function CallToParticipateSection({ data }) {
     );
 }
 
-function KeyActivitiesSection({ data }) {
+function KeyActivitiesSection({ data }: { data: Edition["keyActivities"] }) {
     if (!data || !data.activities) {
         return null;
     }
@@ -474,7 +474,7 @@ function KeyActivitiesSection({ data }) {
                             <p className="text-lg mb-6">{activity.content}</p>
                             {activity.highlights && (
                                 <div className="space-y-6">
-                                    {activity.highlights.map(
+                                    {activity.highlights.filter(highlight => typeof highlight !== "string").map(
                                         (highlight, hIndex) => (
                                             <div key={hIndex}>
                                                 <h4 className="text-2xl font-semibold mb-2">
@@ -533,8 +533,8 @@ function KeyActivitiesSection({ data }) {
     );
 }
 
-function SpeakersSection({ data }) {
-    const [selectedSpeaker, setSelectedSpeaker] = useState(null);
+function SpeakersSection({ data }: { data: Edition["speakers"] }) {
+    const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
 
     if (!data) {
         return null;

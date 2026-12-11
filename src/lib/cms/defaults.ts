@@ -11,6 +11,7 @@ const { sponsors, gallery, ...homeContent } = home;
 export const defaults = {
     home: {
         ...homeContent,
+        eventDate: "2026-11-05T09:00:00.000Z",
         heroImageAlt: "Tech Festival Hero",
         heroNotice: "Tickets Available",
         heroButton: "Get Tickets",
@@ -63,8 +64,26 @@ export function isBuiltin(id: string): id is BuiltinId {
     return Object.hasOwn(defaults, id);
 }
 
+export function mergeDefaults(template: ContentValue, stored?: ContentValue): ContentValue {
+    if (stored === undefined) return template;
+    if (template && stored && typeof template === "object" && typeof stored === "object" &&
+        !Array.isArray(template) && !Array.isArray(stored)) {
+        return { ...stored, ...Object.fromEntries(Object.entries(template).map(([key, value]) => [key, mergeDefaults(value, stored[key])])) };
+    }
+    if (Array.isArray(template) && Array.isArray(stored) && template.length) {
+        return stored.map((item, index) => {
+            const objects = template.filter((sample): sample is Record<string, ContentValue> => sample !== null && typeof sample === "object" && !Array.isArray(sample));
+            if (!objects.length || !item || typeof item !== "object" || Array.isArray(item)) return item;
+            const sample = objects.find(entry => "id" in entry && "id" in item && entry.id === item.id) ??
+                objects.find(entry => Object.keys(entry).every(key => Object.hasOwn(item, key))) ?? objects[index] ?? objects[0];
+            return mergeDefaults(sample, { ...item });
+        });
+    }
+    return stored;
+}
+
 export function builtinContent<K extends BuiltinId>(published: PublishedDocuments, id: K): typeof defaults[K] {
-    return (published[id] as typeof defaults[K] | undefined) ?? defaults[id];
+    return mergeDefaults(builtinTemplate(id), published[id]) as typeof defaults[K];
 }
 
 export function homePageData(published: PublishedDocuments) {

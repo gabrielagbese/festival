@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 import {
     Globe,
     BookOpen,
@@ -17,8 +17,21 @@ import {
 import { useState } from "react";
 import type { defaults } from "@/lib/cms/defaults";
 
-export default function Workshop2026({ workshopData }: { workshopData: typeof defaults["edition:workshop:2026"] }) {
-    const [selectedSpeaker, setSelectedSpeaker] = useState(null);
+type Edition = typeof defaults["edition:workshop:2026"];
+type Speaker = {
+    name: string;
+    role: string;
+    image: string;
+    bio: string;
+    alias?: string;
+    socials?: { website?: string; blog?: string; linktree?: string; instagram?: string; linkedin?: string };
+    workshop?: { title: string; description: string; learning_outcomes?: string[] };
+    credentials?: { title?: string; education?: string[]; expertise?: string[] };
+    expertise?: string[];
+};
+
+export default function Workshop2026({ workshopData }: { workshopData: Edition }) {
+    const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
 
     if (!workshopData) {
         return <div>Loading...</div>;
@@ -48,7 +61,7 @@ export default function Workshop2026({ workshopData }: { workshopData: typeof de
     );
 }
 
-function IntroductionSection({ data }) {
+function IntroductionSection({ data }: { data: Edition["introduction"] }) {
     if (!data) {
         return null;
     }
@@ -67,7 +80,9 @@ function IntroductionSection({ data }) {
     );
 }
 
-function SpeakersSection({ data, selectedSpeaker, setSelectedSpeaker }) {
+function SpeakersSection({ data, selectedSpeaker, setSelectedSpeaker }: {
+    data: Edition["speakers"]; selectedSpeaker: Speaker | null; setSelectedSpeaker: (speaker: Speaker | null) => void;
+}) {
     if (!data) {
         return null;
     }

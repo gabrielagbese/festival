@@ -49,6 +49,11 @@
 .cms-login p { color: var(--studio-muted); margin: 1rem 0 1.5rem; }
 .cms-login form { display: grid; gap: 1rem; }
 .cms-login form button { justify-self: start; }
+.cms-login .cms-error { color: #9d2d24; }
+.cms-google-signin { display: inline-flex; border-radius: 4px; }
+.cms-google-signin:hover { box-shadow: 0 2px 6px #203d3022; }
+.cms-google-signin img { height: 40px; width: auto; }
+.cms-login .cms-local-signin { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--studio-rule); }
 .cms-login-art {
     display: grid; place-content: center; overflow: hidden; color: #edbc85; background: var(--studio-green);
     background-image: repeating-linear-gradient(142deg, transparent 0 32px, #fff3d318 33px 34px, transparent 35px 66px);
@@ -158,3 +163,14 @@
     .cms-image-row { grid-template-columns: 3.5rem minmax(0, 1fr); }
     .cms-image-preview { width: 3.5rem; }
 }
+
+.cms-management { display: grid; gap: 0.8rem; }
+.cms-management h2 { font-size: 1.35rem; }
+.cms-address { align-items: end; }
+.cms-versions { display: grid; gap: 0.5rem; }
+.cms-versions li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding-top: 0.5rem; border-top: 1px solid var(--studio-rule); }
+.cms-assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.8rem; }
+.cms-assets > div { display: grid; justify-items: start; gap: 0.35rem; }
+.cms-preview-banner { position: sticky; top: 0; z-index: 60; display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 1rem; background: #203d30; color: #fffdf4; }
+.cms-preview-banner a { text-decoration: underline; }
+.cms-conflict-content { max-height: 18rem; overflow: auto; padding: 0.65rem; white-space: pre-wrap; background: var(--studio-panel); }

@@ -26,7 +26,7 @@ export default async function RootLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const pages = customPages(await getPublished());
+    const pages = customPages(await getPublished().catch(() => ({})));
     const links = (kind: PageKind) => pages.filter(page => page.kind === kind).map(page => ({
         name: /^\d{4}$/.test(page.slug) ? page.slug : page.content.title,
         href: pagePath(kind, page.slug),

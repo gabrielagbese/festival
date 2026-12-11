@@ -1,13 +1,24 @@
-const nextConfig = {
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
     async headers() {
-        return ["/orders/:path*", "/dashboard/:path*", "/login", "/cms/:path*", "/api/:path*"].map(source => ({ source, headers: [
+        const privateHeaders = [
             { key: "Referrer-Policy", value: "no-referrer" },
-            { key: "Cache-Control", value: "private, no-store" }
-        ] }));
+            { key: "Cache-Control", value: "private, no-store" },
+        ];
+        return [
+            ...["/orders/:path*", "/dashboard/:path*", "/login", "/api/:path*"]
+                .map(source => ({ source, headers: privateHeaders })),
+            { source: "/cms/:path*", headers: [
+                ...privateHeaders,
+                { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+                { key: "X-Frame-Options", value: "DENY" },
+            ] },
+        ];
     },
-    typescript: {
-        ignoreBuildErrors: true,
+    images: {
+        localPatterns: [{ pathname: "/*" }, { pathname: "/images/**" }, { pathname: "/fest-speaker/**" }],
     },
 };
 
-module.exports = nextConfig;
+export default nextConfig;

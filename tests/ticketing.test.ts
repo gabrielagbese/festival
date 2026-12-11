@@ -39,8 +39,8 @@ beforeEach(async () => {
   );
   await seed();
   await db()
-    .prepare("UPDATE events SET status='published',is_sample=0,starts_at=?")
-    .run(new Date(Date.now() + 86400000).toISOString());
+    .prepare("UPDATE events SET status='published',is_sample=0,starts_at=?,ends_at=?")
+    .run(new Date(Date.now() + 86400000).toISOString(), new Date(Date.now() + 172800000).toISOString());
   await db()
     .prepare(
       "UPDATE ticket_types SET capacity=4,price=500000 WHERE id='cavic-general'",

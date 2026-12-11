@@ -41,13 +41,18 @@ function isHttps(value: string) {
 }
 
 export function isImage(value: string) {
-    return value.startsWith("/") && isLink(value);
+    return value.startsWith("/") && /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(value) && isLink(value);
 }
 
 const imagePath = z.string().max(2000).refine(value => !value || isImage(value), {
     message: "Upload an image or enter a site image path.",
 });
 const text = z.string().max(12000);
+
+export function validEventDate(value: string) {
+    return /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$/.test(value) &&
+        Number.isFinite(Date.parse(value)) && new Date(value.slice(0, 10)).toISOString().slice(0, 10) === value.slice(0, 10);
+}
 const line = z.string().max(240);
 const link = z.string().max(2000).refine(value => !value || isLink(value), {
     message: "Enter a site path or an HTTPS link.",
@@ -97,6 +102,7 @@ export type EditorEntry = {
     href: string;
     value: ContentValue;
     template: ContentValue;
+    revision: string;
     kind?: PageKind;
     slug?: string;
     live: boolean;

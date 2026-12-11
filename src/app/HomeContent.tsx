@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -9,12 +9,16 @@ import { SponsorCarousel } from "../components/SponsorCarousel";
 import { SlideIn } from "../components/SlideIn";
 import type { homePageData } from "@/lib/cms/defaults";
 
-type EditionCard = { href: string; thumbnail: string; title: string; brief: string };
+type EditionCard = { href: string; thumbnail: string; title: string; brief: string; date: string };
 
 export default function HomeContent({ homeData, editions }: {
     homeData: ReturnType<typeof homePageData>;
     editions: EditionCard[];
 }) {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const upcoming = editions.filter(edition => edition.date.slice(0, 10) >= today);
+    const archives = editions.filter(edition => !edition.date || edition.date.slice(0, 10) < today);
+    const eventDate = new Date(homeData.eventDate);
     return (
         <div
             className="container mx-auto px-4 lg:px-12 py-8"
@@ -43,6 +47,11 @@ export default function HomeContent({ homeData, editions }: {
                             <p className="text-lg lg:text-xl mb-8 text-zinc-600 dark:text-zinc-400 leading-relaxed">
                                 {homeData.heroSubtitle}
                             </p>
+                            {Number.isFinite(eventDate.getTime()) && (
+                                <time dateTime={homeData.eventDate} className="mb-4 text-sm font-semibold text-zinc-600 dark:text-zinc-400">
+                                    {new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Lagos" }).format(eventDate)}
+                                </time>
+                            )}
                             {homeData.heroNotice && <div className="mb-8 p-4 bg-orange-50 dark:bg-orange-950/30 border-l-4 border-orange-500 rounded-r-md">
                                 <div className="text-2xl font-bold text-orange-600 dark:text-orange-500">
                                     {homeData.heroNotice}
@@ -88,19 +97,18 @@ export default function HomeContent({ homeData, editions }: {
                     </div>
                 </section>
             </SlideIn>
-            {/* Previous Festivals */}
-            <SlideIn direction="right" delay={0.4}>
+            {([{ title: "Upcoming Editions", editions: upcoming }, { title: "Previous Editions", editions: archives }])
+                .filter(group => group.editions.length).map(group => (
+            <SlideIn key={group.title} direction="right" delay={0.4}>
                 <section className="mb-24">
                     <div className="flex justify-between items-end mb-10 px-4">
                         <h2 className="text-3xl font-bold  text-zinc-900 dark:text-white">
-                            Previous Editions
+                            {group.title}
                         </h2>
-                        <div className="hidden md:block text-zinc-500 text-sm font-semibold uppercase tracking-wider">
-                            Archive
-                        </div>
+
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {editions.map((festival, index) => (
+                        {group.editions.map((festival, index) => (
                                 <SlideIn
                                     key={festival.href}
                                     direction="up"
@@ -119,7 +127,7 @@ export default function HomeContent({ homeData, editions }: {
                                                 className="w-full aspect-[4/3] object-cover transform group-hover:scale-105 transition-transform duration-500"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                                                <span className="text-white font-medium">View Archive</span>
+                                                <span className="text-white font-medium">View edition</span>
                                             </div>
                                         </div>
                                         <h3 className="text-xl font-bold mb-2 text-zinc-900 dark:text-white ">
@@ -139,7 +147,7 @@ export default function HomeContent({ homeData, editions }: {
                             ))}
                     </div>
                 </section>
-            </SlideIn>
+            </SlideIn>))}
             {/* About Workshop */}
             <SlideIn direction="left" delay={0.5}>
                 <section className="mb-24">

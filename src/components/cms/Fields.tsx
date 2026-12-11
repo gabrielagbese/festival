@@ -2,13 +2,19 @@
 
 import { useId, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
-import { fieldKind, isImage, listItemSamples, type ContentValue } from "@/lib/cms/model";
+import { fieldKind, isImage, listItemSamples, type CmsDocument, type ContentValue } from "@/lib/cms/model";
+
+export class CmsRequestError extends Error {
+    constructor(message: string, public status: number, public latest?: { document: CmsDocument; revision: string } | null) {
+        super(message);
+    }
+}
 
 export async function cmsRequest<T>(url: string, options: RequestInit): Promise<T> {
     const response = await fetch(url, options);
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
-        throw new Error(body.error || (response.status === 413 ? "Choose a smaller file." : "The request failed. Try again."));
+        throw new CmsRequestError(body.error || (response.status === 413 ? "Choose a smaller file." : "The request failed. Try again."), response.status, body.latest);
     }
     return body;
 }
@@ -105,6 +111,7 @@ function FieldList({ name, value, samples, onChange, onUploadActivity }: FieldPr
     const available = samples.flatMap(sample => Array.isArray(sample) ? sample : []);
     const items = listItemSamples(name, available);
     const label = fieldLabel(name);
+    const [openItem, setOpenItem] = useState<number>();
     function move(from: number, to: number) {
         const reordered = [...value];
         [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
@@ -119,7 +126,7 @@ function FieldList({ name, value, samples, onChange, onUploadActivity }: FieldPr
             {value.map((item, index) => {
                 const title = record(item) && (item.title || item.name || item.alt || item.day);
                 return (
-                    <details className="cms-list-item" key={index}>
+                    <details className="cms-list-item" key={index} open={openItem === index}>
                         <summary>
                             <ChevronDown size={16} aria-hidden />
                             <span>{typeof title === "string" && title.trim() ? title : `Item ${index + 1}`}</span>
@@ -137,8 +144,8 @@ function FieldList({ name, value, samples, onChange, onUploadActivity }: FieldPr
                 );
             })}
             {items.length > 0 && (
-                <button type="button" className="cms-button cms-button--outline" onClick={() => onChange(() => [...value, blank(items[0])])}>
-                    <Plus size={16} aria-hidden />Add item
+                <button type="button" className="cms-button cms-button--outline" onClick={() => { setOpenItem(value.length); onChange(() => [...value, blank(items[0])]); }}>
+                    <Plus size={16} aria-hidden />{name === "gallery" || name === "images" ? "Add photo" : "Add item"}
                 </button>
             )}
             {!value.length && !items.length && <div className="cms-hint">No items in this archive section.</div>}
@@ -174,7 +181,7 @@ export function ContentFields({ name, value, samples, onChange, onUploadActivity
         return (
             <div className="cms-field">
                 <label htmlFor={id}>{label}</label>
-                {kind === "paragraph" || value.length > 240 ? (
+                {kind === "paragraph" ? (
                     <textarea id={id} rows={4} value={value} onChange={event => { const next = event.target.value; onChange(() => next); }} />
                 ) : (
                     <input id={id} value={value} onChange={event => { const next = event.target.value; onChange(() => next); }}

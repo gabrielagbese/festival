@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import Image from "next/image";
+import Image from "@/components/cms/CmsImage";
 
 interface ExhibitionModalProps {
     exhibition: {
